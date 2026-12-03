@@ -8,20 +8,38 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const schemaPath = path.join(__dirname, '../../database/schema.sql');
+const dbDir = process.env.DATABASE_DIR || path.join(__dirname, '../../database');
+const skipCreate = process.env.DB_SKIP_CREATE === 'true';
+const schemaFile = skipCreate ? 'schema-tables.sql' : 'schema.sql';
+const schemaPath = path.join(dbDir, schemaFile);
+
+function mysqlSslOption() {
+  if (process.env.DB_SSL !== 'true') return undefined;
+  return { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' };
+}
 
 async function main() {
-  const connection = await mysql.createConnection({
+  const config = {
     host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     multipleStatements: true,
-  });
+    ssl: mysqlSslOption(),
+  };
+
+  if (skipCreate) {
+    config.database = process.env.DB_NAME || 'aims_hospital';
+  }
+
+  const connection = await mysql.createConnection(config);
 
   const schema = fs.readFileSync(schemaPath, 'utf8');
   await connection.query(schema);
 
-  await connection.changeUser({ database: process.env.DB_NAME || 'aims_hospital' });
+  if (!skipCreate) {
+    await connection.changeUser({ database: process.env.DB_NAME || 'aims_hospital' });
+  }
 
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@aimshospital.local';
   const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';

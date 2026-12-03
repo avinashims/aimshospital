@@ -99,4 +99,13 @@ Repository: [github.com/avinashims/aimshospital](https://github.com/avinashims/a
 
 ## Deploy on AWS EC2
 
-Step-by-step instructions: **[deploy/DEPLOY-EC2.md](deploy/DEPLOY-EC2.md)** (security group, MySQL, nginx, PM2, HTTPS).
+- **Docker + RDS (recommended):** **[deploy/DEPLOY-DOCKER-RDS.md](deploy/DEPLOY-DOCKER-RDS.md)**
+- **Bare metal (nginx + PM2):** **[deploy/DEPLOY-EC2.md](deploy/DEPLOY-EC2.md)**
+
+### Quick start (Docker + existing RDS)
+
+```bash
+cp .env.docker.example .env   # edit RDS + secrets
+docker compose --profile setup run --rm db-setup
+docker compose up -d --build
+```
