@@ -2,6 +2,48 @@
 
 Two containers: **web** (React + nginx) and **api** (Express). MySQL runs on **RDS** — not in Docker.
 
+## Default VPC (EC2 + RDS in the same VPC)
+
+This is the usual AWS starter layout and works well for this app.
+
+### What to configure in the console
+
+| Resource | Setting |
+| -------- | ------- |
+| **EC2** | Same **default VPC** as RDS; subnet with route to **Internet Gateway**; **Auto-assign public IPv4** enabled so you can open the site on port 80 |
+| **RDS** | **VPC = default**; **Publicly accessible = No** (recommended). EC2 still connects over the **private** endpoint inside the VPC |
+| **RDS inbound SG** | Type **MySQL/Aurora**, port **3306**, source = **EC2 security group** (pick the SG attached to your instance, e.g. `sg-0abc…`) |
+| **EC2 inbound SG** | **22** from your IP; **80** (and **443** later) from `0.0.0.0/0` |
+| **Do not** | Open RDS **3306** to `0.0.0.0/0` — not required when EC2 and RDS share the VPC |
+
+### `DB_HOST` in `.env`
+
+Use the RDS **Endpoint** from the RDS console (looks like `mydb.xxxxx.ap-south-1.rds.amazonaws.com`).  
+Even with **Publicly accessible = No**, that hostname resolves to a **private IP** from EC2 in the same VPC.
+
+### Test connectivity from EC2 (before Docker)
+
+```bash
+sudo apt-get install -y netcat-openbsd   # or: nc on Amazon Linux
+nc -zv YOUR_RDS_ENDPOINT 3306
+```
+
+`Connection ... succeeded` means security groups and VPC are correct.
+
+### Docker note
+
+Containers use the **EC2 host network path** to RDS. You only need **EC2 SG → RDS SG** on 3306, not per-container rules.
+
+```mermaid
+flowchart LR
+  Internet --> EC2[EC2 default VPC public subnet]
+  EC2 --> Web[Docker: web]
+  Web --> API[Docker: api]
+  API --> RDS[(RDS MySQL same VPC)]
+```
+
+---
+
 ## 1. RDS checklist (AWS)
 
 1. Create or use an RDS MySQL instance (same VPC as EC2).
@@ -56,9 +98,11 @@ docker compose --profile setup run --rm db-setup
 
 If this fails:
 
-- Confirm EC2 can reach RDS (telnet/nc to port 3306).
+- Confirm EC2 can reach RDS (`nc -zv RDS_ENDPOINT 3306`) — see **Default VPC** section above.
+- RDS SG must allow **3306 from EC2 SG**, not only from the default “same SG” rule.
 - Confirm user/password and `DB_NAME`.
-- Ensure `aims_hospital` database exists on RDS.
+- Ensure database `aims_hospital` exists (RDS Query Editor or MySQL client).
+- Same VPC: EC2 and RDS **VPC id** must match in their respective detail pages.
 
 ## 5. Start the stack
 
