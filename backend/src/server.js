@@ -20,6 +20,12 @@ app.use(
 );
 app.use(express.json());
 
+/** Docker / load balancer liveness (no database). */
+app.get('/api/health/live', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+/** Includes RDS connectivity for debugging. */
 app.get(
   '/api/health',
   asyncHandler(async (_req, res) => {
