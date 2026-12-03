@@ -1,0 +1,86 @@
+.site-header {
+  background: var(--color-white);
+  border-bottom: 1px solid #e2eaea;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.85rem 0;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+.logo__mark {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--color-teal-dark);
+  letter-spacing: 0.02em;
+}
+
+.logo__sub {
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.nav-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+  padding: 0.35rem 0;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--color-teal);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  border-bottom: 2px solid var(--color-teal);
+}
+
+.site-footer {
+  margin-top: 4rem;
+  padding: 2rem 0;
+  background: var(--color-teal-dark);
+  color: #b8d4d5;
+  font-size: 0.9rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-admin {
+  color: #8fb8ba;
+  font-size: 0.85rem;
+}
