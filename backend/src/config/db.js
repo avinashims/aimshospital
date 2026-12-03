@@ -1,12 +1,8 @@
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import { getMysqlSsl } from './mysql-ssl.js';
 
 dotenv.config();
-
-const ssl =
-  process.env.DB_SSL === 'true'
-    ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
-    : undefined;
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
@@ -16,7 +12,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'aims_hospital',
   waitForConnections: true,
   connectionLimit: 10,
-  ssl,
+  ssl: getMysqlSsl(),
 });
 
 export default pool;

@@ -150,7 +150,7 @@ docker compose up -d --build
 | Issue | What to check |
 | ----- | ------------- |
 | `ECONNREFUSED` to RDS | VPC/subnets, RDS SG allows EC2 SG on 3306 |
-| SSL errors | `DB_SSL=true`; if custom CA needed, set env later |
+| `HANDSHAKE_SSL_ERROR` / self-signed certificate | Rebuild API image (includes RDS CA), or set `DB_SSL_REJECT_UNAUTHORIZED=false` in `.env` and `docker compose up -d --force-recreate api` |
 | API 502 on `/api` | `docker compose logs api`, health check |
 | CORS errors | `CORS_ORIGIN` matches browser URL exactly |
 

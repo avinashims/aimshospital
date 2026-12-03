@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import { getMysqlSsl } from '../src/config/mysql-ssl.js';
 
 dotenv.config();
 
@@ -13,11 +14,6 @@ const skipCreate = process.env.DB_SKIP_CREATE === 'true';
 const schemaFile = skipCreate ? 'schema-tables.sql' : 'schema.sql';
 const schemaPath = path.join(dbDir, schemaFile);
 
-function mysqlSslOption() {
-  if (process.env.DB_SSL !== 'true') return undefined;
-  return { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' };
-}
-
 async function main() {
   const config = {
     host: process.env.DB_HOST || 'localhost',
@@ -25,7 +21,7 @@ async function main() {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     multipleStatements: true,
-    ssl: mysqlSslOption(),
+    ssl: getMysqlSsl(),
   };
 
   if (skipCreate) {
