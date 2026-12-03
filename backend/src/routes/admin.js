@@ -2,8 +2,20 @@ import { Router } from 'express';
 import { body, validationResult } from 'express-validator';
 import pool from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/async-handler.js';
 
 const router = Router();
+
+['get', 'post', 'put', 'patch', 'delete'].forEach((method) => {
+  const original = router[method].bind(router);
+  router[method] = (path, ...handlers) => {
+    const wrapped = handlers.map((h) =>
+      typeof h === 'function' && h.constructor.name === 'AsyncFunction' ? asyncHandler(h) : h
+    );
+    return original(path, ...wrapped);
+  };
+});
+
 router.use(requireAuth);
 
 // Dashboard stats

@@ -1,9 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import pool from './config/db.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
+import { asyncHandler } from './middleware/async-handler.js';
 
 dotenv.config();
 
@@ -18,9 +20,17 @@ app.use(
 );
 app.use(express.json());
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok' });
-});
+app.get(
+  '/api/health',
+  asyncHandler(async (_req, res) => {
+    try {
+      await pool.query('SELECT 1');
+      res.json({ status: 'ok', database: 'connected' });
+    } catch (err) {
+      res.status(503).json({ status: 'degraded', database: 'error', message: err.message });
+    }
+  })
+);
 
 app.use('/api/auth', authRoutes);
 app.use('/api', publicRoutes);
